@@ -1,0 +1,64 @@
+{# Macro hiển thị thẻ KPI Thống kê #}
+{% macro stat_card(title, value, subtitle, icon, bg_color='bg-white', text_color='text-dark', border_class='border-0') %}
+  <div class="card {{ bg_color }} {{ border_class }} shadow-sm h-100 card-hover">
+    <div class="card-body p-4 d-flex justify-content-between align-items-center">
+      <div>
+        <div class="text-secondary small fw-medium text-uppercase mb-1" style="letter-spacing: 0.5px;">{{ title }}</div>
+        <div class="display-6 fw-bold {{ text_color }} mb-1">{{ value }}</div>
+        {% if subtitle %}
+          <div class="small text-muted">{{ subtitle }}</div>
+        {% endif %}
+      </div>
+      <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px; background-color: rgba(0,0,0,0.04);">
+        <i class="bi {{ icon }} fs-3 {{ text_color }}"></i>
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+
+{# Macro hiển thị trạng thái còn sách / hết sách #}
+{% macro badge_status(available, quantity=None) %}
+  {% if available %}
+    <span class="badge badge-soft-success rounded-pill px-2 py-1 d-inline-flex align-items-center gap-1">
+      <i class="bi bi-check-circle-fill"></i>
+      <span>Còn sách {% if quantity is not none %}({{ quantity }}){% endif %}</span>
+    </span>
+  {% else %}
+    <span class="badge badge-soft-danger rounded-pill px-2 py-1 d-inline-flex align-items-center gap-1">
+      <i class="bi bi-x-circle-fill"></i>
+      <span>Tạm hết</span>
+    </span>
+  {% endif %}
+{% endmacro %}
+
+
+{# Macro phân trang linh hoạt hỗ trợ query parameters #}
+{% macro pagination(page, pages, endpoint, category_id='', q='', status='', sort='') %}
+  {% if pages > 1 %}
+    <nav class="mt-4" aria-label="Điều hướng phân trang">
+      <ul class="pagination justify-content-center mb-0">
+        <!-- Nút Trước -->
+        <li class="page-item {% if page == 1 %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for(endpoint, page=page-1, category_id=category_id, q=q, status=status, sort=sort) if page > 1 else '#' }}" aria-label="Trang trước">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+        </li>
+
+        <!-- Các số trang -->
+        {% for number in range(1, pages + 1) %}
+          <li class="page-item {% if number == page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for(endpoint, page=number, category_id=category_id, q=q, status=status, sort=sort) }}">{{ number }}</a>
+          </li>
+        {% endfor %}
+
+        <!-- Nút Sau -->
+        <li class="page-item {% if page == pages %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for(endpoint, page=page+1, category_id=category_id, q=q, status=status, sort=sort) if page < pages else '#' }}" aria-label="Trang sau">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  {% endif %}
+{% endmacro %}

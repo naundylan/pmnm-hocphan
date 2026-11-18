@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Thông tin khách hàng & Đặt hàng · Nhà sách Sông Hương{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Cột trái: Form Flask-WTF (Khớp Slide 7) -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm bg-white p-4 p-md-5">
+      <h2 class="h4 fw-bold text-dark mb-4">Thông tin khách hàng</h2>
+
+      <form method="POST" action="{{ url_for('checkout_view') }}">
+        {{ form.hidden_tag() }}
+
+        <!-- Họ tên -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold small text-secondary">{{ form.customer_name.label.text }}</label>
+          {{ form.customer_name(class="form-control" ~ (" is-invalid" if form.customer_name.errors else ""), placeholder="Nguyễn Văn An") }}
+          {% for error in form.customer_name.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- SĐT & Email -->
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small text-secondary">{{ form.phone.label.text }}</label>
+            {{ form.phone(class="form-control" ~ (" is-invalid" if form.phone.errors else ""), placeholder="0912345678") }}
+            {% for error in form.phone.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% else %}
+              <div class="form-text small text-muted">Số điện thoại gồm 10 chữ số.</div>
+            {% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small text-secondary">{{ form.email.label.text }}</label>
+            {{ form.email(class="form-control" ~ (" is-invalid" if form.email.errors else ""), placeholder="ban@example.com") }}
+            {% for error in form.email.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Địa chỉ giao hàng -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold small text-secondary">{{ form.shipping_address.label.text }}</label>
+          {{ form.shipping_address(class="form-control" ~ (" is-invalid" if form.shipping_address.errors else ""), rows="3", placeholder="12 Lê Lợi, phường Thuận Hoá, Huế") }}
+          {% for error in form.shipping_address.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Ghi chú -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold small text-secondary">{{ form.note.label.text }}</label>
+          {{ form.note(class="form-control", rows="2", placeholder="Ghi chú thêm về thời gian giao hàng, chỉ dẫn...") }}
+        </div>
+
+        <!-- Phương thức thanh toán -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold small text-secondary d-block">{{ form.payment_method.label.text }}</label>
+          <div class="d-flex flex-wrap gap-4 pt-1">
+            {% for subfield in form.payment_method %}
+              <div class="form-check">
+                {{ subfield(class="form-check-input") }}
+                {{ subfield.label(class="form-check-label fw-medium") }}
+              </div>
+            {% endfor %}
+          </div>
+          {% for error in form.payment_method.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Nút bấm -->
+        <div class="d-flex flex-wrap align-items-center gap-3 pt-3 border-top">
+          <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
+            Xác nhận đặt hàng
+          </button>
+          <a href="{{ url_for('cart_view') }}" class="btn btn-link text-decoration-none text-secondary">
+            ← Quay lại giỏ hàng
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cột phải: Đơn hàng của bạn (Tóm tắt đơn bên phải) -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm bg-white p-4">
+      <h3 class="h5 fw-bold text-dark mb-3 pb-2 border-bottom">Đơn hàng của bạn</h3>
+
+      <div class="list-group list-group-flush mb-3">
+        {% for item in items %}
+          <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-medium text-dark small">{{ item.book.title }} × {{ item.quantity }}</div>
+            </div>
+            <div class="text-secondary small fw-semibold">
+              {{ item.line_total|vnd }}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="border-top pt-3 small">
+        <div class="d-flex justify-content-between py-1 text-secondary">
+          <span>Tạm tính</span>
+          <span class="fw-semibold text-dark">{{ subtotal|vnd }}</span>
+        </div>
+
+        <div class="d-flex justify-content-between py-1 text-secondary">
+          <span>Phí giao hàng</span>
+          <span>
+            {% if shipping_fee == 0 %}
+              <strong class="text-success">Miễn phí</strong>
+            {% else %}
+              <strong class="text-dark">{{ shipping_fee|vnd }}</strong>
+            {% endif %}
+          </span>
+        </div>
+        <div class="text-muted" style="font-size: 0.75rem;">
+          Miễn phí khi tạm tính từ 200.000 đ
+        </div>
+      </div>
+
+      <div class="border-top mt-3 pt-3 d-flex justify-content-between align-items-center">
+        <span class="fw-bold text-dark">Tổng thanh toán</span>
+        <span class="fs-4 fw-bold text-danger">{{ (subtotal + shipping_fee)|vnd }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

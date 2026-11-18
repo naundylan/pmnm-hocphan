@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% from "_macro.html" import badge_status %}
+
+{% block title %}{{ book.title }} · Chi tiết Sách{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <!-- Breadcrumb & Back -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('book_list') }}" class="text-decoration-none">Kho Sách</a></li>
+          <li class="breadcrumb-item active" aria-current="page">{{ book.title|truncate(30) }}</li>
+        </ol>
+      </nav>
+      <a href="{{ url_for('book_list') }}" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1">
+        <i class="bi bi-arrow-left"></i>
+        <span>Quay lại</span>
+      </a>
+    </div>
+
+    <!-- Main Detail Card -->
+    <div class="card border-0 shadow-sm bg-white mb-4">
+      <div class="card-body p-4 p-md-5">
+        <div class="row g-4">
+          <div class="col-md-8">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <a href="{{ url_for('book_list', category_id=book.category.id) }}" class="badge bg-primary-subtle text-primary rounded-pill text-decoration-none px-3 py-1">
+                <i class="bi bi-tag-fill me-1"></i>{{ book.category.name }}
+              </a>
+              {{ badge_status(book.available, book.quantity) }}
+            </div>
+
+            <h1 class="h2 fw-bold text-dark mb-2">{{ book.title }}</h1>
+            <p class="fs-5 text-secondary mb-4">
+              <i class="bi bi-person me-1"></i>Tác giả: <strong class="text-dark">{{ book.author }}</strong>
+              {% if book.published_year %}
+                <span class="mx-2 text-muted">|</span>
+                <i class="bi bi-calendar3 me-1"></i>Năm xuất bản: <strong class="text-dark">{{ book.published_year }}</strong>
+              {% endif %}
+            </p>
+
+            <div class="mb-4">
+              <h5 class="fw-bold text-dark mb-2">Giới thiệu tóm tắt</h5>
+              <div class="p-3 bg-light rounded-3 text-secondary lh-lg">
+                {{ book.description or "Chưa có nội dung tóm tắt cho cuốn sách này." }}
+              </div>
+            </div>
+
+            <div class="row g-3 small text-muted border-top pt-3">
+              <div class="col-sm-6">
+                <i class="bi bi-clock me-1"></i>Ngày thêm vào kho: {{ book.created_at.strftime('%d/%m/%Y %H:%M') if book.created_at else '-' }}
+              </div>
+              <div class="col-sm-6">
+                <i class="bi bi-arrow-repeat me-1"></i>Cập nhật lần cuối: {{ book.updated_at.strftime('%d/%m/%Y %H:%M') if book.updated_at else '-' }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Price & Actions Sidebar -->
+          <div class="col-md-4 border-start-md">
+            <div class="p-3 p-md-4 bg-light rounded-4 text-center">
+              <div class="text-secondary small mb-1">Giá bìa niêm yết</div>
+              <div class="display-6 fw-bold text-warning-emphasis text-dark mb-3">
+                {{ book.price|vnd }}
+              </div>
+
+              <div class="mb-4 small text-secondary">
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span>Mã định danh (ID):</span>
+                  <strong>#{{ book.id }}</strong>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span>Số lượng còn lại:</span>
+                  <strong>{{ book.quantity }} cuốn</strong>
+                </div>
+                <div class="d-flex justify-content-between py-1">
+                  <span>Tình trạng kho:</span>
+                  {% if book.available %}
+                    <span class="text-success fw-bold">Sẵn sàng phục vụ</span>
+                  {% else %}
+                    <span class="text-danger fw-bold">Tạm hết</span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="d-grid gap-2">
+                <a href="{{ url_for('book_update', book_id=book.id) }}" class="btn btn-primary d-flex align-items-center justify-content-center gap-1 shadow-sm">
+                  <i class="bi bi-pencil-square"></i>
+                  <span>Chỉnh Sửa Sách</span>
+                </a>
+                <button type="button" class="btn btn-outline-danger d-flex align-items-center justify-content-center gap-1" data-bs-toggle="modal" data-bs-target="#deleteDetailModal">
+                  <i class="bi bi-trash"></i>
+                  <span>Xóa Cuốn Sách</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Books -->
+    {% if related_books %}
+      <div class="card border-0 shadow-sm bg-white">
+        <div class="card-header bg-transparent border-0 pt-4 px-4 pb-2">
+          <h5 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-collection me-2 text-primary"></i>Sách Cùng Danh Mục ({{ book.category.name }})
+          </h5>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <div class="row g-3">
+            {% for rb in related_books %}
+              <div class="col-md-4">
+                <div class="card h-100 border bg-light p-3">
+                  <a href="{{ url_for('book_detail', book_id=rb.id) }}" class="fw-semibold text-dark text-decoration-none d-block mb-1">
+                    {{ rb.title }}
+                  </a>
+                  <div class="small text-secondary mb-2">{{ rb.author }}</div>
+                  <div class="d-flex justify-content-between align-items-center mt-auto">
+                    <span class="fw-bold text-dark">{{ rb.price|vnd }}</span>
+                    <a href="{{ url_for('book_detail', book_id=rb.id) }}" class="btn btn-sm btn-outline-primary py-0 px-2">Xem</a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Modal Delete Book -->
+    <div class="modal fade" id="deleteDetailModal" tabindex="-1" aria-labelledby="delDetailLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+          <form method="POST" action="{{ url_for('book_delete', book_id=book.id) }}">
+            <div class="modal-header">
+              <h5 class="modal-title fw-bold text-danger" id="delDetailLabel">
+                <i class="bi bi-trash-fill me-2"></i>Xác Nhận Xóa Sách
+              </h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              Bạn có chắc chắn muốn xóa cuốn sách <strong>{{ book.title }}</strong> của tác giả <em>{{ book.author }}</em>?
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+              <button type="submit" class="btn btn-danger">Xác Nhận Xóa</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

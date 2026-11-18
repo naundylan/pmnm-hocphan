@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% from "_macro.html" import badge_status, pagination %}
+
+{% block title %}
+  {% if selected_category %}Sách thuộc {{ selected_category.name }}{% else %}Quản lý Kho Sách{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1 text-dark">
+      <i class="bi bi-book-half text-primary me-2"></i>
+      {% if selected_category %}
+        Sách Thể Loại: <span class="text-primary">{{ selected_category.name }}</span>
+      {% else %}
+        Quản Lý Kho Sách
+      {% endif %}
+    </h1>
+    <p class="text-secondary mb-0">
+      {% if selected_category %}
+        {{ selected_category.description or "Danh sách các đầu sách được phân loại trong nhóm này." }}
+      {% else %}
+        Xem, tìm kiếm, lọc theo thể loại và quản lý thông tin các đầu sách trong thư viện.
+      {% endif %}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('book_create', category_id=selected_category.id if selected_category else '') }}" class="btn btn-primary d-flex align-items-center gap-1 shadow-sm">
+      <i class="bi bi-plus-lg"></i>
+      <span>Thêm Sách Mới</span>
+    </a>
+  </div>
+</div>
+
+<!-- Filters Bar -->
+<div class="card border-0 shadow-sm mb-4 bg-white">
+  <div class="card-body p-3">
+    <form method="GET" action="{{ url_for('book_list') }}" class="row g-2 align-items-center">
+      <!-- Lọc theo danh mục -->
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Danh mục sách</label>
+        <select name="category_id" class="form-select bg-light" onchange="this.form.submit()">
+          <option value="">-- Tất cả danh mục --</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if selected_category and selected_category.id == cat.id %}selected{% endif %}>
+              {{ cat.name }} ({{ cat.books|length }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Tìm kiếm từ khóa -->
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Tìm tiêu đề / tác giả</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" name="q" class="form-control bg-light border-start-0" placeholder="Từ khóa..." value="{{ search_q }}">
+        </div>
+      </div>
+
+      <!-- Lọc trạng thái tồn kho -->
+      <div class="col-md-2">
+        <label class="form-label small text-muted mb-1">Tình trạng</label>
+        <select name="status" class="form-select bg-light" onchange="this.form.submit()">
+          <option value="">Tất cả</option>
+          <option value="available" {% if status_filter == 'available' %}selected{% endif %}>Còn sách</option>
+          <option value="out" {% if status_filter == 'out' %}selected{% endif %}>Tạm hết</option>
+        </select>
+      </div>
+
+      <!-- Sắp xếp -->
+      <div class="col-md-2">
+        <label class="form-label small text-muted mb-1">Sắp xếp theo</label>
+        <select name="sort" class="form-select bg-light" onchange="this.form.submit()">
+          <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Mới nhất</option>
+          <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Giá tăng dần</option>
+          <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Giá giảm dần</option>
+          <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Tên A-Z</option>
+          <option value="year" {% if sort_by == 'year' %}selected{% endif %}>Năm XB</option>
+        </select>
+      </div>
+
+      <!-- Thao tác Lọc / Reset -->
+      <div class="col-md-2 d-flex align-items-end gap-1">
+        <button type="submit" class="btn btn-dark w-100">Lọc</button>
+        {% if selected_category or search_q or status_filter or sort_by != 'newest' %}
+          <a href="{{ url_for('book_list') }}" class="btn btn-outline-secondary" title="Đặt lại bộ lọc">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Books Table -->
+<div class="card border-0 shadow-sm bg-white">
+  <div class="card-body p-0">
+    {% if books %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light text-secondary small">
+            <tr>
+              <th scope="col" class="ps-4" style="width: 5%;">ID</th>
+              <th scope="col" style="width: 30%;">Tiêu đề sách</th>
+              <th scope="col" style="width: 15%;">Tác giả</th>
+              <th scope="col" style="width: 15%;">Danh mục</th>
+              <th scope="col" class="text-end" style="width: 12%;">Giá bán</th>
+              <th scope="col" class="text-center" style="width: 11%;">Tình trạng</th>
+              <th scope="col" class="text-end pe-4" style="width: 12%;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for book in books %}
+              <tr>
+                <td class="ps-4 text-muted small">#{{ book.id }}</td>
+                <td>
+                  <a href="{{ url_for('book_detail', book_id=book.id) }}" class="fw-semibold text-dark text-decoration-none d-block">
+                    {{ book.title }}
+                  </a>
+                  {% if book.published_year %}
+                    <span class="small text-muted">Năm XB: {{ book.published_year }}</span>
+                  {% endif %}
+                </td>
+                <td class="text-secondary">{{ book.author }}</td>
+                <td>
+                  <a href="{{ url_for('book_list', category_id=book.category.id) }}" class="badge bg-light text-dark border text-decoration-none">
+                    {{ book.category.name }}
+                  </a>
+                </td>
+                <td class="text-end fw-bold text-dark">{{ book.price|vnd }}</td>
+                <td class="text-center">{{ badge_status(book.available, book.quantity) }}</td>
+                <td class="text-end pe-4">
+                  <div class="btn-group btn-group-sm">
+                    <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-outline-secondary" title="Xem chi tiết">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="{{ url_for('book_update', book_id=book.id) }}" class="btn btn-outline-primary" title="Sửa thông tin">
+                      <i class="bi bi-pencil-square"></i>
+                    </a>
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteBookModal{{ book.id }}" title="Xóa sách">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Modal Delete Book -->
+              <div class="modal fade" id="deleteBookModal{{ book.id }}" tabindex="-1" aria-labelledby="delBookLabel{{ book.id }}" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content border-0 shadow">
+                    <form method="POST" action="{{ url_for('book_delete', book_id=book.id) }}">
+                      <div class="modal-header">
+                        <h5 class="modal-title fw-bold text-danger" id="delBookLabel{{ book.id }}">
+                          <i class="bi bi-trash-fill me-2"></i>Xác Nhận Xóa Sách
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <div class="modal-body">
+                        Bạn có chắc chắn muốn xóa cuốn sách <strong>{{ book.title }}</strong> của tác giả <em>{{ book.author }}</em>?
+                        <p class="text-muted small mt-2 mb-0">Hành động này sẽ xóa dữ liệu vĩnh viễn khỏi CSDL SQLite.</p>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-danger">Xóa Sách</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Phân trang -->
+      <div class="p-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="small text-secondary">
+          Hiển thị <strong>{{ books|length }}</strong> / <strong>{{ total_items }}</strong> cuốn sách (Trang {{ page }}/{{ pages }})
+        </div>
+        <div>
+          {{ pagination(page, pages, 'book_list', category_id=selected_category.id if selected_category else '', q=search_q, status=status_filter, sort=sort_by) }}
+        </div>
+      </div>
+    {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-inbox text-muted display-4 d-block mb-3"></i>
+        <h5 class="fw-semibold text-secondary">Không tìm thấy cuốn sách nào</h5>
+        <p class="text-muted small">Hãy thử điều chỉnh bộ lọc hoặc thêm sách mới vào hệ thống.</p>
+        <a href="{{ url_for('book_create', category_id=selected_category.id if selected_category else '') }}" class="btn btn-primary mt-2">
+          <i class="bi bi-plus-lg me-1"></i>Thêm Sách Mới
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

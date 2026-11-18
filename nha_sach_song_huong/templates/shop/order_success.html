@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "_macro.html" import status_badge %}
+
+{% block title %}Đặt hàng thành công #{{ order.id }} · Nhà sách Sông Hương{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <!-- Header thành công -->
+    <div class="card border-0 shadow-sm bg-white p-4 p-md-5 text-center mb-4">
+      <div class="mb-3">
+        <span class="rounded-circle bg-success-subtle text-success d-inline-flex p-3 fs-1">
+          <i class="bi bi-check-lg"></i>
+        </span>
+      </div>
+      <h1 class="h3 fw-bold text-dark mb-2">Đặt hàng thành công!</h1>
+      <p class="text-secondary mb-1">Cảm ơn bạn đã mua sách tại <strong>Nhà sách Sông Hương</strong>.</p>
+      <div class="small text-muted">
+        Mã đơn hàng: <strong class="text-primary fs-6">#{{ order.id }}</strong> · Ngày đặt: {{ order.created_at.strftime('%d/%m/%Y %H:%M') }}
+      </div>
+    </div>
+
+    <!-- Thông tin chi tiết đơn hàng -->
+    <div class="card border-0 shadow-sm bg-white p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <h2 class="h5 fw-bold text-dark mb-0">Chi tiết đơn hàng #{{ order.id }}</h2>
+        <div>{{ status_badge(order.status) }}</div>
+      </div>
+
+      <!-- Thông tin giao nhận -->
+      <div class="row g-3 small text-secondary mb-4 bg-light p-3 rounded-3">
+        <div class="col-sm-6">
+          <div class="text-muted">Người nhận:</div>
+          <strong class="text-dark">{{ order.customer_name }}</strong> · {{ order.phone }}
+          {% if order.email %}
+            <div>Email: {{ order.email }}</div>
+          {% endif %}
+        </div>
+        <div class="col-sm-6">
+          <div class="text-muted">Địa chỉ nhận hàng:</div>
+          <strong class="text-dark">{{ order.shipping_address }}</strong>
+          <div>Thanh toán: {{ "Tiền mặt khi nhận hàng (COD)" if order.payment_method == 'cod' else "Chuyển khoản ngân hàng" }}</div>
+        </div>
+        {% if order.note %}
+          <div class="col-12 border-top pt-2">
+            <span class="text-muted">Ghi chú:</span> {{ order.note }}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Bảng sách -->
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light small text-secondary">
+            <tr>
+              <th scope="col">Sách</th>
+              <th scope="col" class="text-end">Đơn giá</th>
+              <th scope="col" class="text-center">Số lượng</th>
+              <th scope="col" class="text-end">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order.items %}
+              <tr>
+                <td>
+                  <span class="fw-semibold text-dark">{{ item.book.title }}</span>
+                  <span class="small text-muted d-block">{{ item.book.author }}</span>
+                </td>
+                <td class="text-end text-secondary">{{ item.unit_price|vnd }}</td>
+                <td class="text-center fw-bold">{{ item.quantity }}</td>
+                <td class="text-end fw-bold text-dark">{{ item.line_total|vnd }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tổng tiền -->
+      <div class="border-top pt-3 small">
+        <div class="d-flex justify-content-between py-1 text-secondary">
+          <span>Tạm tính</span>
+          <span class="fw-semibold">{{ order.subtotal|vnd }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 text-secondary">
+          <span>Phí giao hàng</span>
+          <span>
+            {% if order.shipping_fee == 0 %}
+              <strong class="text-success">Miễn phí</strong>
+            {% else %}
+              <strong>{{ order.shipping_fee|vnd }}</strong>
+            {% endif %}
+          </span>
+        </div>
+        <div class="d-flex justify-content-between py-2 border-top mt-2 text-dark fs-5 fw-bold">
+          <span>Tổng thanh toán</span>
+          <span class="text-danger">{{ order.total_amount|vnd }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hành động tiếp theo -->
+    <div class="text-center">
+      <a href="{{ url_for('shop_books') }}" class="btn btn-primary px-4 fw-semibold shadow-sm">
+        ← Tiếp tục mua sắm sách
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

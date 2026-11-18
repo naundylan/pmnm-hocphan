@@ -1,0 +1,22 @@
+<nav class="navbar navbar-expand navbar-dark navbar-custom sticky-top py-2 shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('shop_books') }}">
+      <span class="fs-4">📖</span>
+      <span>Nhà sách Sông Hương</span>
+    </a>
+
+    <div class="navbar-nav ms-auto d-flex align-items-center gap-3">
+      <a class="nav-link {% if request.endpoint in ['shop_books', 'shop_book_detail'] %}active fw-semibold{% endif %}" href="{{ url_for('shop_books') }}">
+        Sách
+      </a>
+
+      <a class="nav-link position-relative d-flex align-items-center gap-1 {% if request.endpoint in ['cart_view', 'checkout_view'] %}active fw-semibold{% endif %}" href="{{ url_for('cart_view') }}">
+        <span>🛒</span>
+        <span>Giỏ hàng</span>
+        <span class="badge rounded-pill cart-badge ms-1" id="cart-badge-count">
+          {{ cart_total_count }}
+        </span>
+      </a>
+    </div>
+  </div>
+</nav>

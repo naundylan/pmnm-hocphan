@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Không tìm thấy trang (404){% endblock %}
+
+{% block content %}
+<section class="text-center py-5 my-4">
+  <div class="display-1 fw-bold text-primary mb-2">404</div>
+  <h1 class="h3 fw-bold text-dark mb-2">Không Tìm Thấy Trang</h1>
+  <p class="text-secondary max-w-md mx-auto mb-4">
+    {{ error_message or "Đường dẫn bạn yêu cầu không tồn tại hoặc dữ liệu đã bị xóa khỏi hệ thống." }}
+  </p>
+  <div class="d-flex justify-content-center gap-2">
+    <a class="btn btn-primary d-inline-flex align-items-center gap-1 shadow-sm" href="{{ url_for('dashboard') }}">
+      <i class="bi bi-speedometer2"></i>
+      <span>Về Dashboard</span>
+    </a>
+    <a class="btn btn-outline-secondary d-inline-flex align-items-center gap-1" href="{{ url_for('book_list') }}">
+      <i class="bi bi-book"></i>
+      <span>Kho Sách</span>
+    </a>
+  </div>
+</section>
+{% endblock %}

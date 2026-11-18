@@ -1,0 +1,52 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm py-2">
+  <div class="container">
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('dashboard') }}">
+      <i class="bi bi-journal-bookmark-fill text-warning fs-4"></i>
+      <span>LibraryMS</span>
+      <span class="badge bg-primary text-uppercase px-2 py-1 fs-6 ms-1" style="font-size: 0.65rem !important;">Exam</span>
+    </a>
+    
+    <button
+      class="navbar-toggler border-0"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#mainNavbar"
+      aria-controls="mainNavbar"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'dashboard' %}active fw-semibold{% endif %}" href="{{ url_for('dashboard') }}">
+            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'category_list' %}active fw-semibold{% endif %}" href="{{ url_for('category_list') }}">
+            <i class="bi bi-tags me-1"></i>Danh Mục Sách
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint in ['book_list', 'book_detail'] %}active fw-semibold{% endif %}" href="{{ url_for('book_list') }}">
+            <i class="bi bi-book me-1"></i>Kho Sách
+          </a>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-2">
+        <a class="btn btn-sm btn-outline-light d-flex align-items-center gap-1" href="{{ url_for('api_stats') }}" target="_blank" title="Xem JSON API Stats">
+          <i class="bi bi-braces"></i>
+          <span>API Stats</span>
+        </a>
+        <a class="btn btn-sm btn-warning text-dark fw-semibold d-flex align-items-center gap-1 shadow-sm" href="{{ url_for('book_create') }}">
+          <i class="bi bi-plus-circle-fill"></i>
+          <span>Thêm Sách</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if action == 'create' %}Thêm Sách Mới{% else %}Sửa Sách: {{ book.title }}{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1 text-dark">
+          {% if action == 'create' %}
+            <i class="bi bi-journal-plus text-primary me-2"></i>Thêm Sách Mới
+          {% else %}
+            <i class="bi bi-pencil-square text-primary me-2"></i>Cập Nhật Sách
+          {% endif %}
+        </h1>
+        <p class="text-secondary mb-0">Điền thông tin chi tiết để lưu trữ vào cơ sở dữ liệu thư viện.</p>
+      </div>
+      <a href="{{ url_for('book_list') }}" class="btn btn-outline-secondary d-flex align-items-center gap-1">
+        <i class="bi bi-arrow-left"></i>
+        <span>Quay lại</span>
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm bg-white">
+      <div class="card-body p-4 p-md-5">
+        <form method="POST" action="{% if action == 'create' %}{{ url_for('book_create') }}{% else %}{{ url_for('book_update', book_id=book.id) }}{% endif %}">
+          
+          <!-- Tiêu đề & Tác giả -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-8">
+              <label for="title" class="form-label fw-semibold">Tiêu đề sách <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                id="title"
+                name="title"
+                placeholder="Ví dụ: Thiết kế Hệ thống Hướng dịch vụ"
+                value="{{ form_data.get('title', book.title if book else '') }}"
+                required
+              />
+            </div>
+            <div class="col-md-4">
+              <label for="author" class="form-label fw-semibold">Tác giả <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control"
+                id="author"
+                name="author"
+                placeholder="Ví dụ: Nguyễn Văn A"
+                value="{{ form_data.get('author', book.author if book else '') }}"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Danh mục & Năm xuất bản -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-8">
+              <label for="category_id" class="form-label fw-semibold">Danh mục thể loại <span class="text-danger">*</span></label>
+              <select class="form-select" id="category_id" name="category_id" required>
+                <option value="">-- Chọn danh mục --</option>
+                {% for cat in categories %}
+                  {% set is_selected = False %}
+                  {% if form_data.get('category_id') and form_data.get('category_id')|int == cat.id %}
+                    {% set is_selected = True %}
+                  {% elif book and book.category_id == cat.id %}
+                    {% set is_selected = True %}
+                  {% elif preselected_cat_id and preselected_cat_id|int == cat.id %}
+                    {% set is_selected = True %}
+                  {% endif %}
+                  <option value="{{ cat.id }}" {% if is_selected %}selected{% endif %}>
+                    {{ cat.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="published_year" class="form-label fw-semibold">Năm xuất bản</label>
+              <input
+                type="number"
+                class="form-control"
+                id="published_year"
+                name="published_year"
+                placeholder="2024"
+                min="1800"
+                max="2100"
+                value="{{ form_data.get('published_year', book.published_year if book and book.published_year else '') }}"
+              />
+            </div>
+          </div>
+
+          <!-- Giá bán & Số lượng -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="price" class="form-label fw-semibold">Giá bán (VNĐ) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input
+                  type="number"
+                  class="form-control"
+                  id="price"
+                  name="price"
+                  min="0"
+                  step="1000"
+                  placeholder="150000"
+                  value="{{ form_data.get('price', book.price if book else 0) }}"
+                  required
+                />
+                <span class="input-group-text bg-light">đ</span>
+              </div>
+              <div class="form-text small">Nhập 0 nếu là tài liệu miễn phí.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="quantity" class="form-label fw-semibold">Số lượng trong kho <span class="text-danger">*</span></label>
+              <input
+                type="number"
+                class="form-control"
+                id="quantity"
+                name="quantity"
+                min="0"
+                placeholder="10"
+                value="{{ form_data.get('quantity', book.quantity if book else 1) }}"
+                required
+              />
+              <div class="form-text small">Nếu đặt là 0, sách sẽ tự động chuyển sang trạng thái "Tạm hết".</div>
+            </div>
+          </div>
+
+          <!-- Mô tả tóm tắt -->
+          <div class="mb-4">
+            <label for="description" class="form-label fw-semibold">Mô tả tóm tắt nội dung</label>
+            <textarea
+              class="form-control"
+              id="description"
+              name="description"
+              rows="4"
+              placeholder="Giới thiệu sơ lược nội dung cuốn sách..."
+            >{{ form_data.get('description', book.description if book else '') }}</textarea>
+          </div>
+
+          <!-- Buttons -->
+          <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+            <a href="{% if book %}{{ url_for('book_detail', book_id=book.id) }}{% else %}{{ url_for('book_list') }}{% endif %}" class="btn btn-light px-4">Hủy bỏ</a>
+            <button type="submit" class="btn btn-primary px-4 shadow-sm">
+              <i class="bi bi-save me-1"></i>
+              {% if action == 'create' %}Lưu Sách Mới{% else %}Cập Nhật Thay Đổi{% endif %}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
