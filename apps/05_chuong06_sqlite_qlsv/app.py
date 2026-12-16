@@ -46,15 +46,7 @@ with app.app_context():
 @app.route("/")
 @app.get("/danh-sach")
 def student_list():
-    # Mặc định truyền danh sách trống để hiển thị bảng trống theo yêu cầu.
-    # Khi muốn hiển thị dữ liệu từ CSDL, bạn chỉ cần thay bằng:
-    # students = Student.query.order_by(Student.id).all()
-    students = []
-    
-    # Nếu muốn xem dữ liệu thật trong CSDL trên bảng này, có thể mở ?hien_thi=1
-    if request.args.get("hien_thi") == "1":
-        students = Student.query.order_by(Student.id).all()
-
+    students = db.session.execute(db.select(Student).order_by(Student.id)).scalars().all()
     return render_template("danh_sach.html", students=students)
 
 

@@ -80,7 +80,7 @@
             {% if book.stock > 0 %}
               <form method="POST" action="{{ url_for('cart_add', book_id=book.id) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                <input type="hidden" name="next" value="{{ request.full_path }}"/>
+                <input type="hidden" name="next" value="{{ request.script_root ~ request.full_path }}"/>
                 <input type="hidden" name="quantity" value="1"/>
                 <button type="submit" class="btn btn-primary w-100 btn-sm fw-semibold">
                   + Thêm vào giỏ

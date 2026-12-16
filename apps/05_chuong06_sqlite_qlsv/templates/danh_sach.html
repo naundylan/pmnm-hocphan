@@ -68,9 +68,10 @@
     <h2>📋 Quản lý Sinh viên (Chương 6: SQLite & SQLAlchemy)</h2>
     
     <div class="nav">
-      <a href="/danh-sach">📄 Xem bảng sinh viên (/danh-sach)</a>
-      <a href="/them-mau">➕ Thêm dữ liệu mẫu (/them-mau)</a>
-      <a href="/thu-truy-van">🔍 Thử truy vấn (/thu-truy-van)</a>
+      <a href="{{ url_for('student_list') }}">📄 Xem bảng sinh viên (/danh-sach)</a>
+      <a href="{{ url_for('add_sample') }}">➕ Thêm dữ liệu mẫu (/them-mau)</a>
+      <a href="{{ url_for('try_queries') }}">🔍 Thử truy vấn (/thu-truy-van)</a>
+      <a href="/">← Portal</a>
     </div>
 
     <p style="font-size: 14px; color: #475569;">
